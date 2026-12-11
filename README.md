@@ -23,7 +23,7 @@ TurtleBot3 Waffle Pi + OpenMANIPULATOR-X로 만든 모바일 매니퓰레이터.
 |---|---|
 | `pill_delivery/` | ROS 2 패키지 (Python). 미션 상태 머신, 역기구학(MoveIt 미사용), 인식 노드, 점검 도구, 가짜 로봇 시험 52개 |
 | `scripts/` | 노트북 운영 스크립트: `demo_start.sh`(한 번에 켜기), `demo_stop.sh`, `demo_check.sh`(점검), `opencr_check.sh`, `robot_poweroff.sh` |
-| `app/bridge/` | `app_bridge.py`: 폰 앱(HTTP 8080) ↔ ROS 토픽 |
+| `app/` | 안드로이드 앱 소스(`android/`), 앱 브리지 `app_bridge.py`(폰 HTTP 8080 ↔ ROS), 빌드된 apk |
 | `turtlebot3_driver_patch/` | 라즈베리파이 드라이버 수정분 (그리퍼 전류 조절, 바퀴 엔코더 주행거리) |
 | `orin/` | 오린에 두는 장소 설정, Nav2 파라미터, 지도, 사람 인식 모델 |
 | `docs/` | 프로젝트 정리, 주차별 진행, 그림, 시연 명령어, 인계 기록 |
