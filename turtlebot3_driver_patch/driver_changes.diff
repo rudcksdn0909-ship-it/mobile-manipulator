@@ -172,6 +172,23 @@
      ]
  
      return LaunchDescription(declared_arguments + nodes)
+--- ./turtlebot3_manipulation_bringup/launch/hardware.launch.py.orig	2026-12-11 14:13:10.382110556 +0900
++++ ./turtlebot3_manipulation_bringup/launch/hardware.launch.py	2026-12-11 14:13:10.400109999 +0900
+@@ -47,6 +47,14 @@
+                 'ld08.launch.py'
+             ]
+         )
++    elif LDS_MODEL == 'LDS-03':
++        lidar_launch = PathJoinSubstitution(
++            [
++                FindPackageShare('coin_d4_driver'),
++                'launch',
++                'single_lidar_node.launch.py'
++            ]
++        )
+ 
+     start_rviz = LaunchConfiguration('start_rviz')
+     prefix = LaunchConfiguration('prefix')
 --- ./turtlebot3_manipulation_hardware/include/turtlebot3_manipulation_hardware/opencr.hpp.orig	2026-11-26 13:49:10.681924520 +0900
 +++ ./turtlebot3_manipulation_hardware/include/turtlebot3_manipulation_hardware/opencr.hpp	2026-11-26 13:49:10.710923330 +0900
 @@ -100,6 +100,7 @@

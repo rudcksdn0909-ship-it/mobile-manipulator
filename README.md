@@ -71,6 +71,5 @@ cd src/pill_delivery && python3 -m pytest test -q    # 52 passed
 
 ## 이 저장소에 없는 것
 
-- 라즈베리파이 `hardware.launch.py`의 LDS-03 수정 파일 (내용은 `raspberry_pi/README.md`에 기록)
 - YOLO 학습 노트북(Colab)과 학습 데이터 — 학습 결과 모델(`orin/models/best.pt`)만 있음
 - 오린 파일 일부는 기록으로 재구성한 것 — `orin/README.md` 참고
