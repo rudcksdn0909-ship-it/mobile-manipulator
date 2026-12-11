@@ -25,8 +25,9 @@ TurtleBot3 Waffle Pi + OpenMANIPULATOR-X로 만든 모바일 매니퓰레이터.
 | `scripts/` | 노트북 운영 스크립트: `demo_start.sh`(한 번에 켜기), `demo_stop.sh`, `demo_check.sh`(점검), `opencr_check.sh`, `robot_poweroff.sh` |
 | `app/` | 안드로이드 앱 소스(`android/`), 앱 브리지 `app_bridge.py`(폰 HTTP 8080 ↔ ROS), 빌드된 apk |
 | `turtlebot3_driver_patch/` | 라즈베리파이 드라이버 수정분 (그리퍼 전류 조절, 바퀴 엔코더 주행거리) |
-| `orin/` | 오린에 두는 장소 설정, Nav2 파라미터, 지도, 사람 인식 모델 |
-| `docs/` | 프로젝트 정리, 주차별 진행, 그림, 시연 명령어, 인계 기록 |
+| `raspberry_pi/` | 라즈베리파이 bringup 실행 스크립트, 손으로 바꾼 설정 기록(LDS-03, DDS, 시계, 펌웨어) |
+| `orin/` | 오린에 두는 시연 실행 스크립트(`run_demo.sh`), 장소 설정, Nav2 파라미터, 지도, 사람 인식 모델 |
+| `docs/` | 프로젝트 정리, 주차별 진행, 그림, 시연 명령어, 인계 기록, 13주차 발표 자료 |
 
 ## 미션 흐름
 ```
@@ -70,4 +71,6 @@ cd src/pill_delivery && python3 -m pytest test -q    # 52 passed
 
 ## 이 저장소에 없는 것
 
-- (없음. 오린 파일 일부는 기록으로 재구성 — `orin/README.md` 참고)
+- 라즈베리파이 `hardware.launch.py`의 LDS-03 수정 파일 (내용은 `raspberry_pi/README.md`에 기록)
+- YOLO 학습 노트북(Colab)과 학습 데이터 — 학습 결과 모델(`orin/models/best.pt`)만 있음
+- 오린 파일 일부는 기록으로 재구성한 것 — `orin/README.md` 참고
