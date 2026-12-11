@@ -70,4 +70,4 @@ cd src/pill_delivery && python3 -m pytest test -q    # 52 passed
 
 ## 이 저장소에 없는 것
 
-- 오린의 `run_demo.sh` — `orin/README.md` 참고
+- (없음. 오린 파일 일부는 기록으로 재구성 — `orin/README.md` 참고)
