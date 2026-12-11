@@ -1,0 +1,23 @@
+digraph M {
+  graph [rankdir=TB, fontname="Noto Sans CJK KR", fontsize=20, label="미션 흐름 (상태 이름은 /mission/state 값)", labelloc=t, nodesep=0.35, ranksep=0.45];
+  node [fontname="Noto Sans CJK KR", fontsize=13, shape=box, style="rounded,filled", fillcolor="#EEF3FA", color="#3A5A8C"];
+  edge [fontname="Noto Sans CJK KR", fontsize=11];
+  idle [label="IDLE\n주문 대기 (앱 버튼 / tool order N)", fillcolor="#FFF4E0"];
+  go [label="GO_SHELF\nNav2로 선반 앞 (3.22, −0.29)"];
+  align [label="ALIGN\n마커 보며 접근·정렬\n(팔 축→마커 0.30 m, 방향 오차 < 0.08 rad)"];
+  pick [label="PICK\n마커 8회 측정 중앙값 → 역기구학\n열림 확인 → 접근 → 닫기 → 그리퍼 값으로 잡힘 판정\n(약통별 높이: 0번 +0.11 m, 1번 +0.095 m)"];
+  back [label="BACKOFF\n선반 도착 자리보다 0.1 m 더 뒤까지 후진"];
+  search [label="SEARCH\n탐색 지점으로 이동 → 제자리 한 바퀴(약 27초)\nYOLO로 사람 모으기 → 가장 가까운 사람"];
+  appr [label="APPROACH\nNav2로 사람 앞 0.8 m, 사람 쪽을 보고 정지"];
+  hand [label="HANDOVER → HANDOVER_WAIT\n팔 내밀기 → 그리퍼 전류 0, 1초마다 0.3초 살짝 쥠\n값 < 0.003 이 0.2초 → 가져감"];
+  home [label="HOME\n그리퍼 열고 팔 접고 원점 복귀"];
+  done [label="DONE", fillcolor="#E6F4EA", color="#2E7D32"];
+  fail [label="FAILED / ABORTED\n(이유 기록, 약통을 들고 있으면 든 채 복귀)", fillcolor="#FDECEC", color="#B23B3B"];
+  idle -> go -> align -> pick -> back -> search -> appr -> hand -> home -> done -> idle;
+  go -> fail [label="Nav2 실패\n(장애물 지도 비우고 1회 재시도 뒤)", style=dashed, color="#B23B3B"];
+  align -> fail [label="마커 못 찾음", style=dashed, color="#B23B3B"];
+  pick -> fail [label="팔 닿지 않음 / 빈손", style=dashed, color="#B23B3B"];
+  search -> fail [label="사람 없음", style=dashed, color="#B23B3B"];
+  hand -> fail [label="60초 동안 안 가져감", style=dashed, color="#B23B3B"];
+  fail -> idle [label="원점 복귀 후 대기", style=dashed];
+}

@@ -1,0 +1,339 @@
+<title>약통 전달 로봇 진행 정리</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 레이아웃: 한 열 보고서. 섹션 하나 = 슬라이드 한 장 후보. 표·그래프는 각자 가로 스크롤 */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --ink: #1d2320; --muted: #5b655f; --line: #dde2dd;
+  --accent: #1f6f5c; --accent-soft: #e3f0eb; --warn: #b4452f; --warn-soft: #f7e6e1; --old: #c9c2b4;
+  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --surface: #1a1f1c; --ink: #e6ebe7; --muted: #9aa49e; --line: #2d3430;
+  --accent: #5cc0a2; --accent-soft: #1d332b; --warn: #e47f68; --warn-soft: #3a2520; --old: #6d675c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121614; --surface: #1a1f1c; --ink: #e6ebe7; --muted: #9aa49e; --line: #2d3430;
+  --accent: #5cc0a2; --accent-soft: #1d332b; --warn: #e47f68; --warn-soft: #3a2520; --old: #6d675c; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.65 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 880px; margin: 0 auto; padding-block: 40px 64px; display: grid; gap: 40px; }
+header h1 { font-size: 30px; line-height: 1.25; margin: 6px 0 10px; text-wrap: balance; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; color: var(--accent); text-transform: uppercase; }
+header p { color: var(--muted); margin: 0; max-width: 65ch; }
+section { display: grid; gap: 14px; }
+h2 { font-size: 20px; margin: 0; display: flex; gap: 10px; align-items: baseline; text-wrap: balance; }
+h2 .no { font: 500 12px var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; }
+h3 { font-size: 15px; margin: 0; }
+p, li { max-width: 70ch; }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+code, .mono { font-family: var(--mono); font-size: .92em; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 2px; }
+.kpi b { font: 700 26px/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+.kpi span { color: var(--muted); font-size: 13px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: .03em; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; font-weight: 500; }
+.pill.ok { background: var(--accent-soft); color: var(--accent); }
+.pill.bad { background: var(--warn-soft); color: var(--warn); }
+.pill.wait { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.issues { display: grid; gap: 12px; }
+.issue { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.issue > div { display: grid; gap: 4px; align-content: start; }
+.issue .k { font: 500 11px var(--mono); letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+.issue .t { grid-column: 1 / -1; font-weight: 700; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 8px; }
+figcaption { color: var(--muted); font-size: 13px; }
+.pair { display: grid; grid-template-columns: 1fr 1.6fr; gap: 12px; }
+.pair img { width: 100%; height: auto; border-radius: 4px; display: block; }
+svg { width: 100%; height: auto; display: block; min-width: 520px; }
+svg text { font-family: var(--sans); fill: var(--ink); }
+svg .tick { font-size: 11px; fill: var(--muted); }
+svg .lab { font-size: 12px; }
+svg .val { font: 11px var(--mono); fill: var(--muted); }
+svg .note { font-size: 11px; fill: var(--muted); }
+svg .side { font-size: 12px; fill: var(--accent); font-weight: 500; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .axis { stroke: var(--muted); stroke-width: 1; }
+svg .b-old { fill: var(--old); }
+svg .b-new { fill: var(--accent); }
+svg .line { fill: none; stroke: var(--accent); stroke-width: 2; }
+svg .mark { stroke: var(--warn); stroke-width: 1; stroke-dasharray: 3 3; }
+svg .band { fill: var(--warn-soft); }
+svg .dot { fill: var(--accent); }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 12px; height: 8px; margin-right: 6px; vertical-align: middle; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+@media (max-width: 640px) { .issue, .pair, .cols { grid-template-columns: 1fr; } header h1 { font-size: 24px; } }
+</style>
+<main>
+<header>
+  <div class="eyebrow">진행 보고 · 2026-11-23</div>
+  <h1>약통 전달 로봇: 집기까지 완성, 지도 만들기 시작</h1>
+  <p>TurtleBot3 Waffle Pi + OpenMANIPULATOR-X + 손목 D435i + Jetson Orin Nano. ArUco 마커 번호로 선반의 약통을 골라 집고, 사람을 찾아 건네는 데모. 이 페이지의 각 절이 슬라이드 한 장 분량입니다.</p>
+</header>
+
+<section>
+  <h2><span class="no">1</span>한눈에 보기</h2>
+  <div class="kpis">
+    <div class="kpi"><b>4 / 4</b><span>설정 확정 후 집기 성공 (위치 바꾼 시험 2회 포함)</span></div>
+    <div class="kpi"><b>52 → 0.7 mm</b><span>카메라 보정 후 마커 높이 오차 (30 cm 위치)</span></div>
+    <div class="kpi"><b>34 passed</b><span>자동 시험 (가짜 로봇 + 그리퍼 방향 시험 포함)</span></div>
+    <div class="kpi"><b>10 h → 0.1 s</b><span>라즈베리파이 시계 오차 → 세 컴퓨터 간 차이</span></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="no">2</span>시스템 구성</h2>
+  <div class="scroll"><table>
+    <tr><th>컴퓨터</th><th>하는 일</th><th>오늘 상태</th></tr>
+    <tr><td>라즈베리파이</td><td>바퀴·팔·라이다 구동 (<code>hardware.launch.py</code>)</td><td>중복 실행 정리, 시계 동기화(NTP) 고침</td></tr>
+    <tr><td>Jetson Orin Nano</td><td>D435i, 마커 인식, 사람 인식(YOLOv8n, GPU)</td><td>마커 20 mm 설정, YOLO 15 fps 확인, Cartographer 실행</td></tr>
+    <tr><td>노트북</td><td>미션 노드, Nav2, RViz, 조정 도구 <code>tool</code></td><td>코드 수정·빌드, 시험 34개 통과</td></tr>
+  </table></div>
+  <p>영상은 Orin 안에서만 처리하고, Wi-Fi로는 마커 번호·좌표와 사람 좌표만 보냅니다.</p>
+</section>
+
+<section>
+  <h2><span class="no">3</span>단계별 진행 상황 (README 기준)</h2>
+  <div class="scroll"><table>
+    <tr><th>단계</th><th>내용</th><th>상태</th></tr>
+    <tr><td class="num">1</td><td>팔과 그리퍼 자세</td><td><span class="pill ok">완료</span></td></tr>
+    <tr><td class="num">2</td><td>마커 인식 (Orin)</td><td><span class="pill ok">완료</span> 20 mm 마커, 평평한 카드</td></tr>
+    <tr><td class="num">3</td><td>사람 인식</td><td><span class="pill wait">일부</span> YOLO 동작 확인, 실제 사람 거리 시험은 남음</td></tr>
+    <tr><td class="num">4</td><td>카메라 위치 맞추기</td><td><span class="pill ok">완료</span> xyz + pitch 최소제곱</td></tr>
+    <tr><td class="num">5</td><td>그리퍼 잡힘 판정</td><td><span class="pill ok">완료</span> 빈손 −0.0065 / 약통 0.0126</td></tr>
+    <tr><td class="num">6</td><td>집기만 (Nav2 없이)</td><td><span class="pill ok">동작</span> 4연속 성공, 높이 바꾼 시험 남음</td></tr>
+    <tr><td class="num">7</td><td>지도 → Nav2 → 좌표 읽기</td><td><span class="pill wait">진행 중</span> 지도 주행 중 배터리 방전으로 중단</td></tr>
+    <tr><td class="num">8</td><td>사람 찾기·건네기</td><td><span class="pill wait">대기</span></td></tr>
+    <tr><td class="num">9</td><td>전체 연결</td><td><span class="pill wait">대기</span></td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2><span class="no">4</span>문제와 해결</h2>
+  <div class="issues">
+    <div class="issue"><div class="t">마커가 가끔만 잡힘</div>
+      <div><span class="k">증상</span>0.5초 간격 확인에서 20번 중 0번 검출</div>
+      <div><span class="k">원인</span>마커가 실제로는 20 mm로 인쇄됐고(설정 25 mm), 둥근 약통에 감아 붙여 윗변이 약 2 px 휘어 있었음</div>
+      <div><span class="k">해결</span>인식 노드에 <code>marker_size:=0.020</code>, 두꺼운 종이로 평평한 카드 → 20 / 20</div></div>
+    <div class="issue"><div class="t">마커 높이가 5 cm 틀림</div>
+      <div><span class="k">증상</span>손목을 돌려도 오차가 그대로 (+52 mm)</div>
+      <div><span class="k">원인</span>카메라가 그리퍼보다 약 11° 아래로 기울어 달림. 위치(xyz)만 고치는 도구로는 못 맞춤</div>
+      <div><span class="k">해결</span>마커 3위치 × 손목 2자세로 xyz와 pitch를 함께 최소제곱 → 잔차 2 mm</div></div>
+    <div class="issue"><div class="t">그리퍼가 약통을 밂</div>
+      <div><span class="k">증상</span>"끝까지 닫혔다, 잡힌 것이 없다"로 5번 실패</div>
+      <div><span class="k">원인</span>그리퍼 방향이 반대로 달림. "열기"를 보내면 닫히고, 읽는 값도 반대라 코드는 열렸다고 판단</div>
+      <div><span class="k">해결</span><code>gripper.invert</code> 설정과 변환 함수 추가, 열림 확인 뒤에만 팔을 뻗게 함</div></div>
+    <div class="issue"><div class="t">약통이 그리퍼 왼쪽에 걸림</div>
+      <div><span class="k">증상</span>열고 접근해도 왼쪽 손가락이 약통에 걸림</div>
+      <div><span class="k">원인</span>좌우 기준을 바퀴 중심선 줄자로 잡아 카메라 좌우값이 틀어짐</div>
+      <div><span class="k">해결</span>실제 빗나간 결과로 카메라 y +15 mm → 바로 성공</div></div>
+    <div class="issue"><div class="t">그리퍼가 선반에 부딪힘</div>
+      <div><span class="k">증상</span>그리퍼 아래쪽이 선반 윗면에 닿음</div>
+      <div><span class="k">원인</span>선반 15 cm, 카드 중심이 선반 위 4.5 cm라 그리퍼(높이 6 cm)가 걸림</div>
+      <div><span class="k">해결</span><code>z_offset</code> +35 mm (처짐 2 cm 감안해 선반 위 1 cm 여유)</div></div>
+    <div class="issue"><div class="t">라즈베리파이 시계 10시간 늦음</div>
+      <div><span class="k">증상</span>NTP 응답 0건, 시계 동기화 안 됨</div>
+      <div><span class="k">원인</span>설정이 예전 유선 Orin 주소(192.168.10.2)만 가리켜 대체 서버가 안 쓰임</div>
+      <div><span class="k">해결</span>인터넷 NTP로 변경 → 세 컴퓨터 서로 0.1초 안 (Nav2·Cartographer 조건)</div></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="no">5</span>마커 붙이는 방법이 중요했다</h2>
+  <div class="pair">
+    <figure><img alt="둥근 약통에 감아 붙여 윗변이 휜 ArUco 마커 확대" src="data:image/jpeg;base64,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"><figcaption>약통에 감아 붙인 마커. 윗변이 휘어 칸을 잘못 읽음 (한 변 약 55 px, 칸당 9 px)</figcaption></figure>
+    <figure><img alt="선반 위 약통 앞에 평평한 카드로 붙인 마커" src="data:image/jpeg;base64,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"><figcaption>평평한 카드로 바꾼 뒤 손목 카메라에서 본 선반 (look 자세)</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2><span class="no">6</span>카메라 보정 전후</h2>
+  <figure>
+    <svg viewBox="0 0 640 300" role="img" aria-label="보정 전후 높이 오차">
+<line x1="150.0" y1="20" x2="150.0" y2="260" class="grid"/>
+<text x="150.0" y="276" class="tick" text-anchor="middle">-10</text>
+<line x1="208.2" y1="20" x2="208.2" y2="260" class="grid"/>
+<text x="208.2" y="276" class="tick" text-anchor="middle">0</text>
+<line x1="266.5" y1="20" x2="266.5" y2="260" class="grid"/>
+<text x="266.5" y="276" class="tick" text-anchor="middle">10</text>
+<line x1="324.8" y1="20" x2="324.8" y2="260" class="grid"/>
+<text x="324.8" y="276" class="tick" text-anchor="middle">20</text>
+<line x1="383.0" y1="20" x2="383.0" y2="260" class="grid"/>
+<text x="383.0" y="276" class="tick" text-anchor="middle">30</text>
+<line x1="441.2" y1="20" x2="441.2" y2="260" class="grid"/>
+<text x="441.2" y="276" class="tick" text-anchor="middle">40</text>
+<line x1="499.5" y1="20" x2="499.5" y2="260" class="grid"/>
+<text x="499.5" y="276" class="tick" text-anchor="middle">50</text>
+<line x1="557.8" y1="20" x2="557.8" y2="260" class="grid"/>
+<text x="557.8" y="276" class="tick" text-anchor="middle">60</text>
+<line x1="616.0" y1="20" x2="616.0" y2="260" class="grid"/>
+<text x="616.0" y="276" class="tick" text-anchor="middle">70</text>
+<line x1="208.2" y1="20" x2="208.2" y2="260" class="axis"/>
+<text x="383" y="294" class="tick" text-anchor="middle">높이(z) 오차, mm (측정값 − 줄자값)</text>
+<text x="140" y="41.1" class="lab" text-anchor="end">A 30cm · look</text>
+<rect x="208.2" y="28.1" width="302.9" height="8" class="b-old"/>
+<text x="516.2" y="35.1" class="val">+52</text>
+<rect x="208.2" y="38.1" width="4.1" height="8" class="b-new"/>
+<text x="217.3" y="46.1" class="val">+0.7</text>
+<text x="140" y="75.4" class="lab" text-anchor="end">A 30cm · q4 0.80</text>
+<rect x="208.2" y="62.4" width="302.9" height="8" class="b-old"/>
+<text x="516.2" y="69.4" class="val">+52</text>
+<rect x="205.3" y="72.4" width="2.9" height="8" class="b-new"/>
+<text x="213.2" y="80.4" class="val">-0.5</text>
+<text x="140" y="109.7" class="lab" text-anchor="end">B 34cm · q4 0.80</text>
+<rect x="208.2" y="96.7" width="343.7" height="8" class="b-old"/>
+<text x="556.9" y="103.7" class="val">+59</text>
+<rect x="191.9" y="106.7" width="16.3" height="8" class="b-new"/>
+<text x="213.2" y="114.7" class="val">-2.8</text>
+<text x="140" y="144.0" class="lab" text-anchor="end">B 34cm · q4 0.50</text>
+<rect x="208.2" y="131.0" width="349.5" height="8" class="b-old"/>
+<text x="562.8" y="138.0" class="val">+60</text>
+<rect x="208.2" y="141.0" width="4.1" height="8" class="b-new"/>
+<text x="217.3" y="149.0" class="val">+0.7</text>
+<text x="140" y="178.3" class="lab" text-anchor="end">C 28cm · q4 0.80</text>
+<rect x="208.2" y="165.3" width="291.2" height="8" class="b-old"/>
+<text x="504.5" y="172.3" class="val">+50</text>
+<rect x="208.2" y="175.3" width="2.9" height="8" class="b-new"/>
+<text x="216.2" y="183.3" class="val">+0.5</text>
+<text x="140" y="212.6" class="lab" text-anchor="end">C 28cm · look</text>
+<rect x="208.2" y="199.6" width="291.2" height="8" class="b-old"/>
+<text x="504.5" y="206.6" class="val">+50</text>
+<rect x="208.2" y="209.6" width="11.6" height="8" class="b-new"/>
+<text x="224.9" y="217.6" class="val">+2.0</text>
+<text x="140" y="246.9" class="lab" text-anchor="end">검증 30cm 왼쪽 3cm</text>
+<rect x="208.2" y="233.9" width="308.7" height="8" class="b-old"/>
+<text x="522.0" y="240.9" class="val">+53</text>
+<rect x="207.7" y="243.9" width="1.5" height="8" class="b-new"/>
+<text x="213.2" y="251.9" class="val">-0.1</text>
+</svg>
+    <div class="legend"><span><i style="background:var(--old)"></i>보정 전 (기울기 0, 손으로 잰 위치)</span><span><i style="background:var(--accent)"></i>보정 후 (pitch 10.9°, 최소제곱)</span></div>
+    <figcaption>같은 측정값을 두 설정으로 계산한 마커 높이 오차. 맨 아래 "검증"은 풀이에 쓰지 않은 위치입니다. 앞뒤(x) 오차도 8~13 mm에서 4 mm 이하로 줄었습니다.</figcaption>
+  </figure>
+  <ul>
+    <li>모델: 정기구학(link1→link5) + 카메라 장착(xyz, pitch) → 광학 좌표를 팔 기준 좌표로. 실제 TF와 0.1 mm 단위까지 일치 확인</li>
+    <li>마커가 화면에 들어오는 손목 각도가 거리마다 달라, 위치마다 두 각도만 사용 (q4 0.50 / 0.65 / 0.80)</li>
+    <li>결과 <code>camera.xyz = [0.086, 0.030, 0.040]</code>, <code>rpy = [0, 0.191, 0]</code></li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="no">7</span>그리퍼 방향이 반대라는 증거</h2>
+  <figure>
+    <svg viewBox="0 0 640 260" role="img" aria-label="그리퍼 값 기록">
+<line x1="64" y1="206.5" x2="530" y2="206.5" class="grid"/>
+<text x="56" y="210.5" class="tick" text-anchor="end">-0.010</text>
+<line x1="64" y1="172.9" x2="530" y2="172.9" class="grid"/>
+<text x="56" y="176.9" class="tick" text-anchor="end">-0.005</text>
+<line x1="64" y1="139.2" x2="530" y2="139.2" class="grid"/>
+<text x="56" y="143.2" class="tick" text-anchor="end">+0.000</text>
+<line x1="64" y1="105.5" x2="530" y2="105.5" class="grid"/>
+<text x="56" y="109.5" class="tick" text-anchor="end">+0.005</text>
+<line x1="64" y1="71.9" x2="530" y2="71.9" class="grid"/>
+<text x="56" y="75.9" class="tick" text-anchor="end">+0.010</text>
+<line x1="64" y1="38.2" x2="530" y2="38.2" class="grid"/>
+<text x="56" y="42.2" class="tick" text-anchor="end">+0.015</text>
+<text x="64.0" y="236" class="tick" text-anchor="middle">20</text>
+<text x="135.7" y="236" class="tick" text-anchor="middle">22</text>
+<text x="207.4" y="236" class="tick" text-anchor="middle">24</text>
+<text x="279.1" y="236" class="tick" text-anchor="middle">26</text>
+<text x="350.8" y="236" class="tick" text-anchor="middle">28</text>
+<text x="422.5" y="236" class="tick" text-anchor="middle">30</text>
+<text x="494.2" y="236" class="tick" text-anchor="middle">32</text>
+<text x="297" y="254" class="tick" text-anchor="middle">미션 시작 후 시간 (초)</text>
+<rect x="178.7" y="18" width="150.6" height="202" class="band"/>
+<text x="254.0" y="32" class="note" text-anchor="middle">접근 중</text>
+<path d="M64.0,34.8 L330.0,34.8 L331.8,40.9 L333.2,50.3 L335.4,63.1 L337.1,72.5 L338.9,82.0 L341.1,96.8 L342.9,106.9 L344.7,121.7 L346.5,131.8 L348.6,145.9 L350.1,155.4 L352.6,163.4 L354.0,176.2 L356.1,183.0 L358.3,191.7 L360.1,199.1 L362.2,202.5 L364.0,205.9 L429.3,203.2 L431.1,198.5 L433.2,193.7 L436.1,184.3 L437.2,172.9 L440.4,164.8 L440.7,156.0 L443.3,143.2 L444.3,133.1 L446.5,119.0 L448.3,108.9 L450.1,94.1 L452.2,84.0 L454.0,70.5 L456.9,57.1 L457.9,48.3 L459.7,40.9 L461.5,34.8 L530.0,34.8" class="line"/>
+<line x1="330.0" y1="38" x2="330.0" y2="220" class="mark"/>
+<text x="334.0" y="214" class="note">"닫기" 명령</text>
+<line x1="427.8" y1="38" x2="427.8" y2="220" class="mark"/>
+<text x="431.8" y="214" class="note">"열기" 명령</text>
+<circle cx="364.0" cy="205.9" r="3.5" class="dot"/>
+<text x="538" y="38.8" class="side">실제: 닫힘</text>
+<text x="538" y="210.5" class="side">실제: 벌어짐</text>
+</svg>
+    <figcaption>세 번째 실행의 <code>gripper_left_joint</code> 기록. 접근하는 동안 값은 0.0155("열림"으로 해석)였지만 실제로는 닫혀 있었습니다. "닫기" 명령 뒤 값이 한 번도 멈추지 않고 −0.010까지 간 것은 아무것도 쥐지 않았다는 뜻이고, 실제로는 벌어지는 동작이었습니다.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="no">8</span>집기 시도 기록 (6단계)</h2>
+  <div class="scroll"><table>
+    <tr><th>회</th><th>바꾼 것</th><th>닫은 뒤 값</th><th>결과</th><th>메모</th></tr>
+    <tr><td class="num">1</td><td>두 번 시도</td><td class="num">−0.0100</td><td><span class="pill bad">실패</span></td><td>그리퍼가 닫힌 채 접근해 약통을 밂 (방향 반대를 몰랐음)</td></tr>
+<tr><td class="num">2</td><td>z_offset 0.035</td><td class="num">−0.0100</td><td><span class="pill bad">실패</span></td><td>같은 원인</td></tr>
+<tr><td class="num">3</td><td>열림 확인 추가</td><td class="num">−0.0100</td><td><span class="pill bad">실패</span></td><td>열림 확인도 뒤집힌 값으로 통과</td></tr>
+<tr><td class="num">4</td><td>그리퍼 방향 반전</td><td class="num">−0.0064</td><td><span class="pill bad">실패</span></td><td>열고 접근했지만 약통이 왼쪽에 있어 빗나감</td></tr>
+<tr><td class="num">5</td><td>같은 조건 재확인</td><td class="num">−0.0064</td><td><span class="pill bad">실패</span></td><td>같은 위치로 빗나감 (재현)</td></tr>
+<tr><td class="num">6</td><td>camera y +15 mm</td><td class="num">+0.0126</td><td><span class="pill ok">성공</span></td><td>잡고, 들고, 물러남</td></tr>
+<tr><td class="num">7</td><td>촬영용</td><td class="num">+0.0126</td><td><span class="pill ok">성공</span></td><td>같은 자리</td></tr>
+<tr><td class="num">8</td><td>약통 위치 변경</td><td class="num">+0.0126</td><td><span class="pill ok">성공</span></td><td>다른 자리</td></tr>
+<tr><td class="num">9</td><td>약통 위치 변경</td><td class="num">+0.0125</td><td><span class="pill ok">성공</span></td><td>다른 자리</td></tr>
+  </table></div>
+  <p>실패 1~5회도 정렬(마커까지 0.31 m, 방향 오차 0.01 rad 이하)과 마커 위치는 매번 1~2 mm 안에서 같았습니다. 문제는 인식이 아니라 그리퍼 방향과 카메라 좌우값이었습니다.</p>
+</section>
+
+<section>
+  <h2><span class="no">9</span>확정한 설정값</h2>
+  <div class="scroll"><table>
+    <tr><th>항목</th><th>값</th><th>근거</th></tr>
+    <tr><td><code>camera.xyz</code> / <code>rpy</code></td><td class="num">[0.086, 0.030, 0.040] / pitch 0.191</td><td>보정 + 집기 결과로 좌우 보정</td></tr>
+    <tr><td><code>grasp.bottle_radius</code></td><td class="num">0.025 m</td><td>약통 지름 5 cm</td></tr>
+    <tr><td><code>grasp.z_offset</code></td><td class="num">+0.035 m</td><td>선반 15 cm, 처짐 감안 여유 1 cm</td></tr>
+    <tr><td><code>grasp.pre_dist</code></td><td class="num">0.07 m</td><td>손가락 끝이 카드 앞 24 mm에서 멈춤</td></tr>
+    <tr><td><code>gripper.invert</code></td><td class="num">true</td><td>방향이 반대로 달림</td></tr>
+    <tr><td><code>gripper.hold_min</code></td><td class="num">0.003</td><td>빈손 −0.0065 와 약통 0.0126 의 중간</td></tr>
+    <tr><td><code>gripper.open_min</code></td><td class="num">0.012 (최대 4 s)</td><td>열린 걸 확인한 뒤에만 팔을 뻗음</td></tr>
+    <tr><td>마커</td><td class="num">DICT_4X4_50, 20 mm</td><td>평평한 카드, 로봇 쪽을 보게</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2><span class="no">10</span>코드와 시험</h2>
+  <div class="cols">
+    <div class="box"><h3>코드 변경</h3><ul>
+      <li><code>core.py</code>: 그리퍼 값 변환(<code>gripper_to_hw</code> / <code>from_hw</code>)</li>
+      <li><code>robot_io.py</code>: 그리퍼 명령·읽기가 변환을 거침</li>
+      <li><code>mission.py</code>: 열림 확인 후에만 접근, 아니면 "그리퍼가 열리지 않았다"</li>
+    </ul></div>
+    <div class="box"><h3>시험 34개 통과</h3><ul>
+      <li>시험이 현장 보정값 대신 가짜 로봇용 값을 쓰도록 정리</li>
+      <li>반대로 달린 가짜 그리퍼: <code>invert</code> 있으면 성공, 없으면 실물과 같은 증상으로 실패</li>
+      <li>열리지 않는 그리퍼면 팔을 뻗지 않는지 확인</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="no">11</span>다음 할 일</h2>
+  <ul>
+    <li>7단계: 충전 후 지도를 처음부터 다시 그리기 (Cartographer 자체는 정상: 오류 0, 라이다 점 손실 약 0.1%)</li>
+    <li>7단계: Nav2 실행, <code>tool where</code>로 대기 위치·선반·탐색 지점 좌표 읽기</li>
+    <li>6단계 마무리: 약통 높이를 바꾼 집기 시험</li>
+    <li>OpenCR 통신 오류("no status packet") 근본 해결: 모터 7개 Return Delay Time = 0</li>
+    <li>8단계 사람 찾기·건네기, 9단계 전체 연결</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="no">12</span>배운 점</h2>
+  <ul>
+    <li>값을 읽는 쪽도 같은 가정을 쓰면 검사가 문제를 못 잡는다. 그리퍼 방향은 눈으로 한 번 확인해야 했다.</li>
+    <li>줄자 기준보다 로봇이 실제로 빗나간 결과가 더 정확한 기준이 된다.</li>
+    <li>관절 값을 시간과 함께 기록하니 "닫혔다"와 "아무것도 안 쥐었다"를 구분할 수 있었다.</li>
+    <li>인쇄 크기와 부착 방법 같은 실물 조건이 알고리즘보다 먼저 결과를 정한다.</li>
+  </ul>
+</section>
+
+<footer>자료 출처: 미션 로그 9건, 그리퍼 값 기록, 카메라 보정 측정 8건, 손목 카메라 영상 (2026-11-23). 자세한 내용은 프로젝트의 HANDOFF.md.</footer>
+</main>

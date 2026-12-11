@@ -1,0 +1,17 @@
+# ROS 2 / colcon 빌드 결과
+build/
+install/
+log/
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+# 편집기·OS
+*.swp
+*~
+.vscode/
+.idea/
+.DS_Store
+# 개인 기록 (비밀번호 등이 들어갈 수 있다)
+*대화기록*
+*.jsonl

@@ -1,0 +1,207 @@
+--- ./turtlebot3_manipulation_hardware/src/opencr.cpp.orig	2026-11-26 13:49:10.683924438 +0900
++++ ./turtlebot3_manipulation_hardware/src/opencr.cpp	2026-11-26 13:49:10.711923289 +0900
+@@ -509,14 +509,21 @@
+   return set_joint_positions(home_pose);
+ }
+ 
+-bool OpenCR::set_gripper_current()
++int16_t OpenCR::get_gripper_current()
++{
++  return get_data<int16_t>(
++    opencr_control_table.present_current_gripper.address,
++    opencr_control_table.present_current_gripper.length);
++}
++
++bool OpenCR::set_gripper_current(int16_t current)
+ {
+   union Data {
+     int16_t word[1];
+     uint8_t byte[1 * 2];
+   } data;
+ 
+-  data.word[0] = opencr::grippers::GOAL_CURRENT;
++  data.word[0] = current;
+ 
+   uint8_t * p_data = &data.byte[0];
+   bool comm_result = dxl_sdk_wrapper_->write(
+--- ./turtlebot3_manipulation_hardware/src/turtlebot3_manipulation_system.cpp.orig	2026-11-26 13:49:10.686924315 +0900
++++ ./turtlebot3_manipulation_hardware/src/turtlebot3_manipulation_system.cpp	2026-11-26 13:49:21.488490428 +0900
+@@ -14,6 +14,7 @@
+ //
+ // Author: Darby Lim
+ 
++#include <algorithm>
+ #include <array>
+ #include <chrono>
+ #include <cmath>
+@@ -100,6 +101,10 @@
+ 
+   dxl_gripper_commands_.resize(2, 0.0);
+ 
++  gripper_current_command_ = opencr::grippers::GOAL_CURRENT;
++  gripper_current_sent_ = opencr::grippers::GOAL_CURRENT;
++  gripper_current_state_ = 0.0;
++
+   dxl_positions_.resize(info_.joints.size(), 0.0);
+   dxl_velocities_.resize(info_.joints.size(), 0.0);
+ 
+@@ -124,6 +129,11 @@
+         info_.joints[i].name, hardware_interface::HW_IF_VELOCITY, &dxl_velocities_[i]));
+   }
+ 
++  // gripper present current (raw unit) -> /joint_states effort of gripper_left_joint
++  state_interfaces.emplace_back(
++    hardware_interface::StateInterface(
++      info_.joints[6].name, hardware_interface::HW_IF_EFFORT, &gripper_current_state_));
++
+   for (uint8_t i = 0, k = 0; i < info_.sensors.size(); i++) {
+     for (uint8_t j = 0; j < info_.sensors[i].state_interfaces.size(); j++) {
+       state_interfaces.emplace_back(
+@@ -170,6 +180,11 @@
+     hardware_interface::CommandInterface(
+       info_.joints[7].name, hardware_interface::HW_IF_POSITION, &dxl_gripper_commands_[1]));
+ 
++  // gripper current limit (raw unit). 0 = no force, GOAL_CURRENT(80) = default
++  command_interfaces.emplace_back(
++    hardware_interface::CommandInterface(
++      info_.joints[6].name, hardware_interface::HW_IF_EFFORT, &gripper_current_command_));
++
+   return command_interfaces;
+ }
+ 
+@@ -198,6 +213,8 @@
+ 
+   RCLCPP_INFO(logger, "Set goal current value to gripper");
+   opencr_->set_gripper_current();
++  gripper_current_command_ = opencr::grippers::GOAL_CURRENT;
++  gripper_current_sent_ = opencr::grippers::GOAL_CURRENT;
+ 
+   RCLCPP_INFO(logger, "System starting");
+   opencr_->play_sound(opencr::SOUND::ASCENDING);
+@@ -249,6 +266,8 @@
+   dxl_positions_[7] = opencr_->get_gripper_position();
+   dxl_velocities_[7] = opencr_->get_gripper_velocity();
+ 
++  gripper_current_state_ = static_cast<double>(opencr_->get_gripper_current());
++
+   opencr_sensor_states_[0] = opencr_->get_imu().orientation.x;
+   opencr_sensor_states_[1] = opencr_->get_imu().orientation.y;
+   opencr_sensor_states_[2] = opencr_->get_imu().orientation.z;
+@@ -288,6 +307,22 @@
+     RCLCPP_ERROR(logger, "Can't control gripper");
+   }
+ 
++  // gripper current limit: write only when changed
++  if (std::isfinite(gripper_current_command_)) {
++    double want = std::round(std::min(
++        std::max(gripper_current_command_, 0.0),
++        static_cast<double>(opencr::grippers::GOAL_CURRENT)));
++    if (want != gripper_current_sent_) {
++      if (opencr_->set_gripper_current(static_cast<int16_t>(want))) {
++        RCLCPP_INFO(logger, "Gripper current limit %d -> %d",
++          static_cast<int>(gripper_current_sent_), static_cast<int>(want));
++        gripper_current_sent_ = want;
++      } else {
++        RCLCPP_ERROR(logger, "Can't set gripper current");
++      }
++    }
++  }
++
+   return hardware_interface::return_type::OK;
+ }
+ }  // namespace turtlebot3_manipulation_hardware
+--- ./turtlebot3_manipulation_bringup/config/hardware_controller_manager.yaml.orig	2026-11-26 13:49:10.688924233 +0900
++++ ./turtlebot3_manipulation_bringup/config/hardware_controller_manager.yaml	2026-11-26 15:46:26.540293149 +0900
+@@ -17,6 +17,9 @@
+     gripper_controller:
+       type: position_controllers/GripperActionController
+ 
++    gripper_current_controller:
++      type: forward_command_controller/ForwardCommandController
++
+ diff_drive_controller:
+   ros__parameters:
+     left_wheel_names: ["wheel_left_joint"]
+@@ -36,7 +39,7 @@
+     pose_covariance_diagonal : [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
+     twist_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
+ 
+-    open_loop: true
++    open_loop: false  # [pill 2026-11-26] 명령 속도 대신 바퀴 엔코더로 odom 계산 (원본 true)
+     enable_odom_tf: true
+ 
+     cmd_vel_timeout: 0.5
+@@ -108,3 +111,10 @@
+ gripper_controller:
+   ros__parameters:
+     joint: gripper_left_joint
++
++# gripper current limit (raw unit, 0 ~ 80). ros2 topic pub --once /gripper_current_controller/commands std_msgs/msg/Float64MultiArray "{data: [20]}"
++gripper_current_controller:
++  ros__parameters:
++    joints:
++      - gripper_left_joint
++    interface_name: effort
+--- ./turtlebot3_manipulation_bringup/launch/base.launch.py.orig	2026-11-26 13:49:10.690924151 +0900
++++ ./turtlebot3_manipulation_bringup/launch/base.launch.py	2026-11-26 13:49:10.711923289 +0900
+@@ -187,6 +187,14 @@
+         output='screen',
+     )
+ 
++    gripper_current_controller_spawner = Node(
++        package='controller_manager',
++        executable='spawner',
++        arguments=['gripper_current_controller'],
++        output='screen',
++        condition=UnlessCondition(use_sim)
++    )
++
+     delay_rviz_after_joint_state_broadcaster_spawner = RegisterEventHandler(
+         event_handler=OnProcessExit(
+             target_action=joint_state_broadcaster_spawner,
+@@ -235,6 +243,12 @@
+         delay_imu_broadcaster_spawner_after_joint_state_broadcaster_spawner,
+         delay_arm_controller_spawner_after_joint_state_broadcaster_spawner,
+         delay_gripper_controller_spawner_after_joint_state_broadcaster_spawner,
++        RegisterEventHandler(
++            event_handler=OnProcessExit(
++                target_action=joint_state_broadcaster_spawner,
++                on_exit=[gripper_current_controller_spawner],
++            )
++        ),
+     ]
+ 
+     return LaunchDescription(declared_arguments + nodes)
+--- ./turtlebot3_manipulation_hardware/include/turtlebot3_manipulation_hardware/opencr.hpp.orig	2026-11-26 13:49:10.681924520 +0900
++++ ./turtlebot3_manipulation_hardware/include/turtlebot3_manipulation_hardware/opencr.hpp	2026-11-26 13:49:10.710923330 +0900
+@@ -100,6 +100,7 @@
+ 
+   double get_gripper_position();
+   double get_gripper_velocity();
++  int16_t get_gripper_current();   // present current, raw unit (about 2.69 mA)
+ 
+   bool set_joint_positions(const std::vector<double> & radians);
+   bool set_joint_profile_acceleration(
+@@ -114,7 +115,7 @@
+   bool set_init_pose();
+   bool set_zero_pose();
+ 
+-  bool set_gripper_current();
++  bool set_gripper_current(int16_t current = opencr::grippers::GOAL_CURRENT);
+ 
+   bool open_gripper();
+   bool close_gripper();
+--- ./turtlebot3_manipulation_hardware/include/turtlebot3_manipulation_hardware/turtlebot3_manipulation_system.hpp.orig	2026-11-26 13:49:10.685924356 +0900
++++ ./turtlebot3_manipulation_hardware/include/turtlebot3_manipulation_hardware/turtlebot3_manipulation_system.hpp	2026-11-26 13:49:10.711923289 +0900
+@@ -89,6 +89,11 @@
+   std::vector<double> dxl_joint_commands_;
+   std::vector<double> dxl_gripper_commands_;
+ 
++  // gripper current limit (raw unit, 0 ~ GOAL_CURRENT). command via gripper_left_joint/effort
++  double gripper_current_command_;
++  double gripper_current_sent_;
++  double gripper_current_state_;
++
+   std::vector<double> dxl_positions_;
+   std::vector<double> dxl_velocities_;
+ 

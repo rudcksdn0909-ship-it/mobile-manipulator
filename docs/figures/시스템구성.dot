@@ -1,0 +1,37 @@
+digraph G {
+  graph [rankdir=LR, fontname="Noto Sans CJK KR", fontsize=20, bgcolor="white", pad=0.3, nodesep=0.5, ranksep=1.0, label="약통 전달 로봇 — 시스템 구성 (최종, 2026-12)", labelloc=t];
+  node [fontname="Noto Sans CJK KR", fontsize=14, shape=box, style="rounded,filled", fillcolor="#EEF3FA", color="#3A5A8C"];
+  edge [fontname="Noto Sans CJK KR", fontsize=11, color="#555555"];
+  phone [label="스마트폰 앱\n(Android, 약 선택·취소·수동 조종)", fillcolor="#FFF4E0", color="#C77C00"];
+  subgraph cluster_lap { label="노트북 (Ubuntu 22.04)"; style="rounded"; color="#888888"; fontsize=14;
+    bridge [label="app_bridge.py\nHTTP :8080 ↔ ROS 토픽"];
+    scripts [label="demo_start / demo_stop /\ndemo_check / robot_poweroff.sh"];
+    rviz [label="RViz (모니터링)"]; }
+  subgraph cluster_orin { label="Jetson Orin Nano (ROS 2 Humble) — run_demo.sh"; style="rounded"; color="#888888"; fontsize=14;
+    cam [label="RealSense D435i\n(손목 장착)"];
+    perc [label="인식 노드\nArUco(약통 마커) + YOLOv8(사람, GPU)"];
+    nav [label="Nav2 + AMCL\n(지도, 경로 계획)"];
+    mission [label="미션 노드 (pill_delivery)\n상태 머신·역기구학 팔 제어", fillcolor="#E6F4EA", color="#2E7D32"];
+    ctf [label="camera_tf\n(link5 → d435_optical)"]; }
+  subgraph cluster_pi { label="Raspberry Pi 4 — bringup (ros2_control)"; style="rounded"; color="#888888"; fontsize=14;
+    ctrl [label="ros2_control 컨트롤러\n팔·그리퍼·그리퍼 전류·바퀴"];
+    lidar [label="LDS-03 라이다"]; }
+  opencr [label="OpenCR 1.0\n(펌웨어 turtlebot3_manipulation)", fillcolor="#FDECEC", color="#B23B3B"];
+  motors [label="다이나믹셀\n바퀴 ID 1·2 / 팔 ID 11~15", fillcolor="#FDECEC", color="#B23B3B"];
+  phone -> bridge [label="HTTP (Wi-Fi 핫스팟)"];
+  bridge -> mission [label="/order, /mission/cancel,\n/handover/release"];
+  mission -> bridge [label="/mission/state", style=dashed];
+  scripts -> mission [label="ssh: 켜기·끄기·주문", style=dotted];
+  cam -> perc [label="컬러·깊이"];
+  perc -> mission [label="/aruco/markers,\n/person/point"];
+  mission -> perc [label="/perception/mode", style=dashed];
+  mission -> nav [label="navigate_to_pose"];
+  lidar -> nav [label="/scan"];
+  nav -> ctrl [label="/cmd_vel"];
+  mission -> ctrl [label="팔 궤적·그리퍼·전류\n/cmd_vel(정렬·탐색)"];
+  ctrl -> mission [label="/joint_states", style=dashed];
+  ctrl -> opencr [label="USB 시리얼"];
+  opencr -> motors [label="TTL 1 Mbps"];
+  ctf -> mission [style=invis];
+  rviz -> nav [style=dotted, arrowhead=none];
+}
