@@ -1,0 +1,15 @@
+<resources>
+    <color name="blue">#3F6FB5</color>
+    <color name="ink">#252B38</color>
+    <color name="sub">#5F6C7D</color>
+    <color name="line">#D5DBE5</color>
+    <color name="bg">#F4F6FA</color>
+    <color name="icon_bg">#E8EEF7</color>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/blue</item>
+        <item name="android:colorPrimary">@color/blue</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

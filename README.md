@@ -69,5 +69,5 @@ cd src/pill_delivery && python3 -m pytest test -q    # 52 passed
 - 자세한 내용: `docs/project_summary.md` 9장
 
 ## 이 저장소에 없는 것
-- 안드로이드 앱 소스(`PillRobot`, Java) — 별도 보관(USB). 추가 예정
+
 - 오린의 `run_demo.sh` — `orin/README.md` 참고
